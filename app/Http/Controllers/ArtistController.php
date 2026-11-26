@@ -6,6 +6,7 @@ use App\Models\Artist;
 use Illuminate\Http\Request;
 use App\Http\Resources\ArtistResource;
 use Illuminate\Validation\Rule;
+use App\Http\Resources\SongResource;
 
 class ArtistController extends Controller
 {
@@ -41,6 +42,17 @@ class ArtistController extends Controller
         return response()->json([
             'success' => true,
             'data' => new ArtistResource($artist)
+        ]);
+    }
+
+    // obtener todas las canciones del artista
+    public function songs(Artist $artist)
+    {
+        $songs = $artist->songs()->with('album')->latest()->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => SongResource::collection($songs)
         ]);
     }
 
