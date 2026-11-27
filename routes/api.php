@@ -13,24 +13,25 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\ArtistRequestController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\PlaylistController;
-use App\Models\Genre;
 use App\Http\Controllers\PlayHistoryController;
+use App\Models\Genre;
 
 // rutas publicas
 Route::post('/login', [LoginController::class, 'login']);
 Route::post('/register', [RegisterController::class, 'register']);
 Route::get('/search', [SearchController::class, 'index']);
 
-//Obtener Genneros
+// Obtener Generos
 Route::get('/genres', function () {
-return response()->json([
-    'data' => Genre::select('id', 'name')->orderBy('name')->get()
+    return response()->json([
+        'data' => Genre::select('id', 'name')->orderBy('name')->get()
     ]);
 });
 
 // estas rutas si requieren autenticacion
 Route::middleware('auth:sanctum')->group(function () {
-    // gestion del peril del usuario
+
+    // gestion del perfil del usuario
     Route::get('/user', [UserController::class, 'profile']);
     Route::put('/user', [UserController::class, 'update']);
     Route::put('/user/password', [UserController::class, 'updatePassword']);
@@ -39,19 +40,18 @@ Route::middleware('auth:sanctum')->group(function () {
     // gestion de canciones
     Route::get('/songs', [SongController::class, 'index']);
     Route::post('/songs', [SongController::class, 'store']);
-
     Route::get('/songs/{song}', [SongController::class, 'show']);
     Route::put('/songs/{song}', [SongController::class, 'update']);
     Route::delete('/songs/{song}', [SongController::class, 'destroy']);
 
-    // creacion de artista
+    // creacion y gestion de artista
     Route::post('/artists', [ArtistController::class, 'store']);
     Route::get('/artists/{artist}', [ArtistController::class, 'show']);
     Route::get('/artists/{artist}/songs', [ArtistController::class, 'songs']);
     Route::put('/artists/{artist}', [ArtistController::class, 'update']);
     Route::delete('/artists/{artist}', [ArtistController::class, 'destroy']);
 
-    // creacin de solicitud para perfil de artista
+    // creacion de solicitud para perfil de artista
     Route::post('/artist-request', [ProfileController::class, 'requestArtistAccount']);
 
     // creacion de albums
@@ -76,11 +76,13 @@ Route::middleware('auth:sanctum')->group(function () {
     // historial de reproducciones
     Route::get('/history', [PlayHistoryController::class, 'index']);
     Route::post('/history/{song}', [PlayHistoryController::class, 'store']);
-    
-    // panel del admin donde puede aprobar o rechazar solicitudse de ser artista
+
+    // panel del admin donde puede aprobar o rechazar solicitudes de ser artista
     Route::prefix('admin')->middleware('is_admin')->group(function () {
         Route::get('/artist-requests', [ArtistRequestController::class, 'index']);
         Route::put('/artist-requests/{artist}/approve', [ArtistRequestController::class, 'approve']);
         Route::patch('/artist-requests/{artist}/reject', [ArtistRequestController::class, 'reject']);
     });
+
 });
+

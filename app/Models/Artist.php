@@ -23,6 +23,11 @@ class Artist extends Model
         return $this->hasMany(Album::class);
     }
 
+    public function songs()
+    {
+        return $this->hasManyThrough(Song::class, Album::class);
+    }
+
     // un artista pertenece a un usuario
     public function user()
     {

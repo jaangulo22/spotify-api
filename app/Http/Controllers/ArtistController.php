@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Artist;
+use App\Models\Song;
 use Illuminate\Http\Request;
 use App\Http\Resources\ArtistResource;
-use Illuminate\Validation\Rule;
-use App\Models\Song;
 use App\Http\Resources\SongResource;
+use Illuminate\Validation\Rule;
 
 class ArtistController extends Controller
 {
@@ -49,7 +49,7 @@ class ArtistController extends Controller
     // actualizar informacion del artista
     public function update(Request $request, Artist $artist)
     {
-        // con esti se verifica que el usuario que quiere actualizar sea este perfil
+        // con esto se verifica que el usuario que quiere actualizar sea este perfil
         if ($request->user()->id !== $artist->user_id) {
             return response()->json(['message' => 'No tienes permiso para editar este perfil'], 403);
         }
@@ -97,7 +97,5 @@ class ArtistController extends Controller
             'success' => true,
             'data' => SongResource::collection($songs),
         ]);
-
     }
-
 }
