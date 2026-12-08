@@ -118,5 +118,31 @@ class PlaylistController extends Controller
             'message' => 'Canción eliminada de la playlist'
         ]);
     }
+
+    // editar una playlist
+    public function update(Request $request, Playlist $playlist)
+    {
+        if ($request->user()->id !== $playlist->user_id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No tienes permiso para editar esta playlist.'
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'name' => 'sometimes|required|string|max:255',
+            'description' => 'nullable|string',
+            'cover_url' => 'nullable|string',
+        ]);
+
+        $playlist->update($validated);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Playlist actualizada correctamente',
+            'data' => $playlist
+        ]);
+    }
+    
     
 }
