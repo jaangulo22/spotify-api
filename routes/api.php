@@ -50,6 +50,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/artists/{artist}/songs', [ArtistController::class, 'songs']);
     Route::put('/artists/{artist}', [ArtistController::class, 'update']);
     Route::delete('/artists/{artist}', [ArtistController::class, 'destroy']);
+    Route::get('/artists', [ArtistController::class, 'index']);
 
     // creacion de solicitud para perfil de artista
     Route::post('/artist-request', [ProfileController::class, 'requestArtistAccount']);
@@ -71,6 +72,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/playlists', [PlaylistController::class, 'store']);
     Route::get('/playlists/{playlist}', [PlaylistController::class, 'show']);
     Route::delete('/playlists/{playlist}', [PlaylistController::class, 'destroy']);
+    Route::put('/playlists/{playlist}', [PlaylistController::class, 'update']);
 
     // agregar y quitar canciones de una playlist
     Route::post('/playlists/{playlist}/songs/{song}', [PlaylistController::class, 'addSong']);
