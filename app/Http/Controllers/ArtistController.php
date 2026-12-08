@@ -98,4 +98,16 @@ class ArtistController extends Controller
             'data' => SongResource::collection($songs),
         ]);
     }
+
+    // listar el catalogo general de artistas
+    public function index()
+    {
+        $artists = Artist::where('verification_status', 'verified')->orderBy('stage_name')->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => ArtistResource::collection($artists)
+        ]);
+    }
+
 }
