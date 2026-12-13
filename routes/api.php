@@ -20,6 +20,13 @@ use App\Http\Controllers\PlayHistoryController;
 Route::post('/login', [LoginController::class, 'login']);
 Route::post('/register', [RegisterController::class, 'register']);
 Route::get('/search', [SearchController::class, 'index']);
+Route::get('/artists', [ArtistController::class, 'index']);
+Route::get('/artists/{artist}', [ArtistController::class, 'show']);
+Route::get('/artists/{artist}/songs', [ArtistController::class, 'songs']);
+Route::get('/albums', [AlbumController::class, 'index']);
+Route::get('/albums/{album}', [AlbumController::class, 'show']);
+Route::get('/songs', [SongController::class, 'index']);
+Route::get('/songs/{song}', [SongController::class, 'show']);
 
 //Obtener Genneros
 Route::get('/genres', function () {
@@ -37,17 +44,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/user', [UserController::class, 'destroy']);
 
     // gestion de canciones
-    Route::get('/songs', [SongController::class, 'index']);
     Route::post('/songs', [SongController::class, 'store']);
-
-    Route::get('/songs/{song}', [SongController::class, 'show']);
     Route::match(['put', 'post', 'patch'], '/songs/{song}', [SongController::class, 'update']);
     Route::delete('/songs/{song}', [SongController::class, 'destroy']);
 
     // creacion de artista
     Route::post('/artists', [ArtistController::class, 'store']);
-    Route::get('/artists/{artist}', [ArtistController::class, 'show']);
-    Route::get('/artists/{artist}/songs', [ArtistController::class, 'songs']);
     Route::put('/artists/{artist}', [ArtistController::class, 'update']);
     Route::delete('/artists/{artist}', [ArtistController::class, 'destroy']);
 
@@ -55,9 +57,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/artist-request', [ProfileController::class, 'requestArtistAccount']);
 
     // creacion de albums
-    Route::get('/albums', [AlbumController::class, 'index']);
     Route::post('/albums', [AlbumController::class, 'store']);
-    Route::get('/albums/{album}', [AlbumController::class, 'show']);
     Route::match(['put', 'post', 'patch'], '/albums/{album}', [AlbumController::class, 'update']);
     Route::delete('/albums/{album}', [AlbumController::class, 'destroy']);
 
