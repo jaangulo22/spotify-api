@@ -19,6 +19,8 @@ class ArtistResource extends JsonResource
             'stage_name'          => $this->stage_name,
             'verification_status' => $this->verification_status,
             'rejection_reason'    => $this->rejection_reason,
+            'albums_count'        => $this->whenCounted('albums'),
+            'albums'              => AlbumResource::collection($this->whenLoaded('albums')),
         ];
     }
 }
