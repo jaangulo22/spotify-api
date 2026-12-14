@@ -89,6 +89,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/artist-requests/{artist}/approve', [ArtistRequestController::class, 'approve']);
         Route::patch('/artist-requests/{artist}/reject', [ArtistRequestController::class, 'reject']);
 
+        // gestión de perfiles de artistas (incluye artistas sin usuario para reclamar)
+        Route::get('/artists', [AdminUserController::class, 'artists']);
+        Route::post('/artists', [AdminUserController::class, 'storeArtist']);
+        Route::put('/artists/{artist}', [AdminUserController::class, 'updateArtist']);
+        Route::delete('/artists/{artist}', [AdminUserController::class, 'destroyArtist']);
+
         // gestión general de usuarios (oyentes, artistas y administradores)
         Route::get('/users', [AdminUserController::class, 'index']);
         Route::get('/users/{user}', [AdminUserController::class, 'show']);
