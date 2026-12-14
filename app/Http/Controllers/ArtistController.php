@@ -4,13 +4,49 @@ namespace App\Http\Controllers;
 
 use App\Models\Artist;
 use App\Models\Song;
-use Illuminate\Http\Request;
 use App\Http\Resources\ArtistResource;
 use App\Http\Resources\SongResource;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class ArtistController extends Controller
 {
+    /**
+     * Busca un artista por UUID o por stage_name (case-insensitive).
+     */
+    private function findArtist(string $identifier): ?Artist
+    {
+        $decoded = urldecode($identifier);
+
+        if (Str::isUuid($decoded)) {
+            return Artist::find($decoded);
+        }
+
+        return Artist::whereRaw('LOWER(stage_name) = ?', [mb_strtolower($decoded)])->first();
+    }
+
+    // Listar artistas verificados o con álbumes publicados
+    public function index()
+    {
+        $artists = Artist::with([
+            'albums' => fn ($q) => $q->orderByDesc('release_date')->orderByDesc('created_at'),
+            'albums.genre',
+        ])
+            ->withCount('albums')
+            ->where(function ($query) {
+                $query->where('verification_status', 'verified')
+                    ->orWhereHas('albums');
+            })
+            ->orderBy('stage_name')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data'    => ArtistResource::collection($artists),
+        ]);
+    }
+
     public function store(Request $request)
     {
         // evitar que un usuario artista o en proceso del mismo, que no pueda hacer mas solicitudes
@@ -33,16 +69,31 @@ class ArtistController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Artista creado exitosamente',
-            'data' => new ArtistResource($artist)
+            'data'    => new ArtistResource($artist)
         ], 201);
     }
 
-    // ver informacion del artista
-    public function show(Artist $artist)
+    // ver informacion del artista junto con sus álbumes lanzados
+    public function show(string $artist)
     {
+        $artistModel = $this->findArtist($artist);
+
+        if (!$artistModel) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Artista no encontrado.'
+            ], 404);
+        }
+
+        $artistModel->load([
+            'albums' => fn ($q) => $q->orderByDesc('release_date')->orderByDesc('created_at'),
+            'albums.genre',
+            'albums.songs' => fn ($q) => $q->orderBy('track_number')->orderBy('created_at'),
+        ]);
+
         return response()->json([
             'success' => true,
-            'data' => new ArtistResource($artist)
+            'data'    => new ArtistResource($artistModel)
         ]);
     }
 
@@ -63,7 +114,7 @@ class ArtistController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Perfil de artista actualizado',
-            'data' => new ArtistResource($artist)
+            'data'    => new ArtistResource($artist)
         ]);
     }
 
@@ -84,30 +135,27 @@ class ArtistController extends Controller
     }
 
     // ver todas las canciones de un artista
-    public function songs(Artist $artist)
+    public function songs(string $artist)
     {
+        $artistModel = $this->findArtist($artist);
+
+        if (!$artistModel) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Artista no encontrado.'
+            ], 404);
+        }
+
         $songs = Song::with(['album.artist', 'album.genre'])
-            ->whereHas('album', function ($query) use ($artist) {
-                $query->where('artist_id', $artist->id);
+            ->whereHas('album', function ($query) use ($artistModel) {
+                $query->where('artist_id', $artistModel->id);
             })
             ->orderByDesc('created_at')
             ->get();
 
         return response()->json([
             'success' => true,
-            'data' => SongResource::collection($songs),
+            'data'    => SongResource::collection($songs),
         ]);
     }
-
-    // listar el catalogo general de artistas
-    public function index()
-    {
-        $artists = Artist::where('verification_status', 'verified')->orderBy('stage_name')->get();
-
-        return response()->json([
-            'success' => true,
-            'data' => ArtistResource::collection($artists)
-        ]);
-    }
-
 }

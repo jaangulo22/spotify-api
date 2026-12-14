@@ -9,9 +9,18 @@ use Illuminate\Support\Facades\Storage;
 
 class SongController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $songs = Song::with('album.artist', 'album.genre')->get();
+        $query = Song::with('album.artist', 'album.genre');
+
+        if ($request->filled('genre_id')) {
+            $genreId = $request->genre_id;
+            $query->whereHas('album', function ($q) use ($genreId) {
+                $q->where('genre_id', $genreId);
+            });
+        }
+
+        $songs = $query->orderByDesc('created_at')->get();
 
         return response()->json([
             'success' => true,
