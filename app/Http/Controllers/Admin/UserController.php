@@ -193,5 +193,68 @@ class UserController extends Controller
         
     }
 
+    // GESTIÓN DE PERFILES DE ARTISTAS (CON O SIN USUARIO ASOCIADO)
+
+    public function artists(Request $request)
+    {
+        $query = Artist::with('user')->orderBy('stage_name');
+
+        if ($request->filled('search')) {
+            $search = mb_strtolower(trim($request->search));
+            $query->whereRaw('LOWER(stage_name) LIKE ?', ["%{$search}%"]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data'    => $query->get(),
+        ], 200);
+    }
+
+    // Crear perfil de artista solo con stage_name (sin usuario, listo para ser reclamado)
+    public function storeArtist(Request $request)
+    {
+        $validated = $request->validate([
+            'stage_name' => ['required', 'string', 'max:255', Rule::unique('artists', 'stage_name')],
+        ]);
+
+        $artist = Artist::create([
+            'stage_name'          => trim($validated['stage_name']),
+            'user_id'             => null,
+            'verification_status' => 'verified',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Perfil de artista creado. Ahora puede ser reclamado por un usuario.',
+            'data'    => $artist,
+        ], 201);
+    }
+
+    public function updateArtist(Request $request, Artist $artist)
+    {
+        $validated = $request->validate([
+            'stage_name' => ['required', 'string', 'max:255', Rule::unique('artists', 'stage_name')->ignore($artist->id)],
+        ]);
+
+        $artist->update([
+            'stage_name' => trim($validated['stage_name']),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Perfil de artista actualizado correctamente.',
+            'data'    => $artist->fresh('user'),
+        ], 200);
+    }
+
+    public function destroyArtist(Artist $artist)
+    {
+        $artist->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Perfil de artista eliminado correctamente.',
+        ], 200);
+    }
 
 }
