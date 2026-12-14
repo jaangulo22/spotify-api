@@ -15,6 +15,7 @@ use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\PlaylistController;
 use App\Http\Controllers\PlayHistoryController;
 use App\Models\Genre;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 
 // rutas publicas
 Route::post('/login', [LoginController::class, 'login']);
@@ -82,11 +83,18 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/history', [PlayHistoryController::class, 'index']);
     Route::post('/history/{song}', [PlayHistoryController::class, 'store']);
 
-    // panel del admin donde puede aprobar o rechazar solicitudes de ser artista
+    // panel del admin
     Route::prefix('admin')->middleware('is_admin')->group(function () {
         Route::get('/artist-requests', [ArtistRequestController::class, 'index']);
         Route::put('/artist-requests/{artist}/approve', [ArtistRequestController::class, 'approve']);
         Route::patch('/artist-requests/{artist}/reject', [ArtistRequestController::class, 'reject']);
+
+        // gestión general de usuarios (oyentes, artistas y administradores)
+        Route::get('/users', [AdminUserController::class, 'index']);
+        Route::get('/users/{user}', [AdminUserController::class, 'show']);
+        Route::post('/users', [AdminUserController::class, 'store']);
+        Route::put('/users/{user}', [AdminUserController::class, 'update']);
+        Route::delete('/users/{user}', [AdminUserController::class, 'destroy']);
     });
 
 });
